@@ -177,6 +177,31 @@ body.listview{overflow:auto}
 .credits{font:600 .6rem/1.7 var(--mono);letter-spacing:.12em;opacity:.8}
 .rating{display:inline-flex;gap:10px;align-items:center;margin:0 auto;border:1.5px solid currentColor;padding:6px 10px;font:400 .68rem var(--mono);text-align:left}
 .rating b{font-size:1.2rem;font-family:var(--display)}
+
+/* make no mistakes */
+.prompt{background:rgba(5,4,14,.85);color:var(--paper);border-radius:14px;padding:16px 18px;font:400 clamp(1.1rem,4.4vw,1.5rem) var(--mono);box-shadow:0 20px 50px rgba(0,0,0,.35);display:flex;gap:10px;align-items:center}
+.prompt .gt{color:var(--mint)}
+.prompt .caret{display:inline-block;width:.55em;height:1.1em;background:var(--paper);vertical-align:-.15em;animation:blink 1s steps(1) infinite}
+.stamp{align-self:center;font-weight:800;font-size:clamp(2.6rem,12vw,5.2rem);line-height:.95;letter-spacing:-.03em;color:var(--coral);border:6px solid var(--coral);border-radius:12px;padding:10px 20px;text-align:center;
+  transform:rotate(-8deg) scale(3);opacity:0;mix-blend-mode:normal;background:rgba(255,255,255,.92)}
+.on .stamp{animation:slam .35s cubic-bezier(.5,0,.75,0) 2.2s forwards}
+.listview .stamp{transform:rotate(-8deg);opacity:1;animation:none}
+@keyframes slam{to{transform:rotate(-8deg) scale(1);opacity:1}}
+.on.shake{animation:quake .45s 2.55s}
+@keyframes quake{20%{transform:translate(-8px,4px)}40%{transform:translate(7px,-5px)}60%{transform:translate(-5px,-3px)}80%{transform:translate(4px,5px)}}
+
+/* happy little accidents */
+.ross h2{font-family:var(--display);font-weight:800}
+.paintings{display:flex;flex-direction:column;gap:14px}
+.painting{background:#fffdf6;color:#1f2a1c;border-radius:4px;padding:14px 16px;border:9px solid #8a5a2b;box-shadow:inset 0 0 0 2px #c9a26b,0 14px 30px rgba(0,0,0,.25);rotate:var(--tilt);display:flex;flex-direction:column;gap:6px}
+.painting q{font-weight:800;font-size:clamp(1rem,3.6vw,1.2rem);line-height:1.25;quotes:"“" "”"}
+.painting .bob{font-style:italic;font-size:.95rem;line-height:1.35;color:#2f5d34}
+.painting .where{font:400 .72rem var(--mono);opacity:.7}
+.landscape{position:absolute;left:0;right:0;bottom:0;width:100%;height:28vh;z-index:-1;clip-path:inset(0 100% 0 0)}
+.on .landscape{animation:brush 2.4s ease-out .3s forwards}
+.listview .landscape{clip-path:none;animation:none}
+@keyframes brush{to{clip-path:inset(0 0 0 0)}}
+.slide{overflow-y:auto;justify-content:safe center}
 @media (max-width:480px){.card{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 </style>
@@ -411,6 +436,34 @@ S.push(() => {
   <div class="eyebrow r">The ${D.range.last.slice(0,4)} Agent Awards</div>
   <h2 class="r" style="--i:1">And the winner is… you. Again.</h2>
   <div class="awards">${A.map((a,i)=>`<div class="award" style="--i:${i+1}"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6h20v10a10 10 0 0 1-20 0z" fill="#0d0b1a"/><path d="M14 9H7v4a7 7 0 0 0 7 7M34 9h7v4a7 7 0 0 1-7 7" fill="none" stroke="#0d0b1a" stroke-width="3"/><rect x="21" y="25" width="6" height="9" fill="#0d0b1a"/><rect x="14" y="34" width="20" height="6" rx="2" fill="#0d0b1a"/></svg><div class="k">${esc(a.award)}</div><div class="w">${esc(a.winner)}</div><div class="d">${esc(a.detail||"")}</div></div>`).join("")}</div>`};
+});
+
+S.push(() => {
+  const M = D.mistakes; if (!M) return null;
+  return {pal:["#0d0b1a","#2b3bff","#ff5a4e"], ms:9000, html:`
+  <div class="eyebrow r">You, at the start of every session</div>
+  <div class="prompt r" style="--i:1"><span class="gt">&gt;</span><span class="typed"></span><span class="caret"></span></div>
+  <div class="stamp" role="img" aria-label="It made ${M.count} mistakes">IT MADE<br>${fmt(M.count)}</div>
+  <p class="r" style="--i:8">You asked for perfection ${fmt(M.asked_perfect)} times ("make sure", "double-check", "be careful"). You still had to say "no, not that" ${fmt(M.count)} times${M.worst_month ? `, mostly in ${new Date(M.worst_month+"-15T12:00:00").toLocaleDateString("en-GB",{month:"long"})}` : ""}.</p>`,
+  enter(el){
+    el.classList.add("shake");
+    const t = el.querySelector(".typed"), msg = "make no mistakes"; let i = 0;
+    t.textContent = ""; clearInterval(el._t);
+    el._t = setInterval(() => { t.textContent = msg.slice(0, ++i); if (i >= msg.length) clearInterval(el._t); }, 85);
+  }};
+});
+
+S.push(() => {
+  const A = (X.accidents || []).slice(0,3); if (!A.length) return null;
+  return {pal:["#7fb7d9","#2f5d34","#fffdf6"], fg:"#10220f", ms:5000 + A.length * 4000, html:`
+  <svg class="landscape" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 120V70l50-40 40 30 60-55 55 50 45-35 60 45 50-30 40 25v60z" fill="#5d7f9e" opacity=".55"/>
+    <path d="M0 120V92c60-14 120-6 200-12s140 4 200-6v46z" fill="#3c6b3f"/>
+    ${[18,44,70,300,326,352,378].map((x,i)=>`<path d="M${x} 104l12-34 12 34z" fill="#1f4424"/><path d="M${x+4} 92l8-26 8 26z" fill="#2a5a2f"/>`).join("")}
+  </svg>
+  <div class="eyebrow r">The joy of prompting</div>
+  <h2 class="r" style="--i:1">We don't make mistakes. Just happy little accidents.</h2>
+  <div class="paintings">${A.map((a,i)=>`<figure class="painting r" style="--i:${i+2};--tilt:${[-1.5,1.2,-.8][i]}deg;margin:0"><q>${esc(a.text)}</q>${a.ross?`<div class="bob">${esc(a.ross)}</div>`:""}${a.note?`<div class="where">${esc(a.note)}</div>`:""}</figure>`).join("")}</div>`};
 });
 
 S.push(() => !X.roast ? null : ({pal:["#3dffc0","#ff8fd6","#eaff5a"], fg:"#0d0b1a", ms:10000, html:`
