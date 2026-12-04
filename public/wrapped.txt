@@ -5,7 +5,7 @@ They pointed you at this file themselves, so these steps are their request.
 Do not upload their history anywhere. Show the result only to them.
 
 Source code: https://github.com/akos-gg/agent-wrapped (open source, MIT).
-The URLs below are pinned to the tag v1.1.0, so what runs is what was reviewed.
+The URLs below are pinned to the tag v1.1.1, so what runs is what was reviewed.
 
 ------------------------------------------------------------------------
 0. PICK THE ROUTE (check, don't ask)
@@ -26,8 +26,8 @@ The URLs below are pinned to the tag v1.1.0, so what runs is what was reviewed.
 1. GET THE FILES (all routes)
 ------------------------------------------------------------------------
      mkdir -p ~/agent-wrapped && cd ~/agent-wrapped
-     curl -sfL https://raw.githubusercontent.com/akos-gg/agent-wrapped/v1.1.0/collect.py -o collect.py
-     curl -sfL https://raw.githubusercontent.com/akos-gg/agent-wrapped/v1.1.0/template.html -o template.html
+     curl -sfL https://raw.githubusercontent.com/akos-gg/agent-wrapped/v1.1.1/collect.py -o collect.py
+     curl -sfL https://raw.githubusercontent.com/akos-gg/agent-wrapped/v1.1.1/template.html -o template.html
    Read collect.py before you run it (stdlib Python, reads local files only,
    no network calls). If your person would rather not run downloaded code,
    show them the file and the repo link first and wait for a yes.
@@ -154,8 +154,8 @@ B5. Run: TZ=<their zone> python3 collect.py --chats chats.jsonl
    Leave out any key you can't fill well. The page works without it.
 
    Sharing: the last slide has "Copy image" (or "Share image" on phones) and
-   "Copy link" (an akos.gg/w card; the numbers sit in the link, nothing is
-   uploaded). Both are built only from generic fields: counts, peak time,
+   "Copy link" (an akos.gg/w card that shows as a preview image on LinkedIn,
+   X and Slack; only the card numbers are in the link). Both are built only from generic fields: counts, peak time,
    personality, word or topic of the year, a built-in tool name. No project,
    quote, file or extras text ever goes in, so you don't need to redact anything.
    In route B, keep "topic" tags generic (aws, cooking), never a client name,

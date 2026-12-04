@@ -2,5 +2,8 @@
   // must match the Worker name in the Cloudflare dashboard
   "name": "akos-gg",
   "compatibility_date": "2026-11-01",
-  "assets": { "directory": "./dist" }
+  "main": "worker/index.js",
+  // the Worker only runs for /w/* (wrapped share links); everything else is served straight from ./dist
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/w/*"] },
+  "rules": [{ "type": "Data", "globs": ["**/*.ttf"], "fallthrough": true }]
 }
