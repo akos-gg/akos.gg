@@ -45,6 +45,13 @@ SWEARS = re.compile(r"\b(fuck\w*|shit\w*|damn\w*|wtf|crap|bullshit|ffs|bloody|ba
 ANNOYED = re.compile(r"\b(again|still|wtf|seriously|not working|doesn'?t work|broken|failing|failed|why (is|does|did)|stop)\b|!{2,}", re.I)
 HAPPY = re.compile(r"\b(thanks|thank you|perfect|great|nice|awesome|love|amazing|works|beautiful|cool)\b", re.I)
 SHOUT = re.compile(r"\b[A-Z]{3,}\b(\s+\b[A-Z]{2,}\b){2,}")
+# Moments the agent got it wrong, in the person's words. Fuel for "make no mistakes".
+OOPS = re.compile(r"\b(no,? no|that'?s (not|wrong)|this is wrong|you (broke|deleted|removed|forgot|missed|ignored|did a)|"
+                  r"why (did|would|have) you|i (said|told you|asked)|not what i|revert|undo|roll ?back|stop doing|"
+                  r"don'?t do that|never do|you'?re wrong|still (not|broken|failing|wrong)|again\?|wtf|what the f|"
+                  r"you (said|claimed) .{0,40}but|it'?s broken|made (it|this) worse)\b", re.I)
+PERFECT = re.compile(r"make no mistakes?|don'?t make (any )?mistakes|no mistakes|be careful|carefully|double[- ]check|"
+                     r"triple[- ]check|make sure", re.I)
 APPROVALS = {"yes", "y", "ok", "okay", "go", "continue", "proceed", "do it", "yes please", "sure", "yep", "yeah",
              "go ahead", "lgtm", "ship it", "yes lets do it", "yes lets do it now", "alright", "done"}
 
@@ -397,6 +404,9 @@ def collect(args):
     d["exclaims"] = sum(x.count("!") for x in texts)
     d["approvals"] = sum(x.strip().lower().rstrip(".!") in APPROVALS for x in texts)
     d["typos"] = typos(words)
+    oops = [t for t in P if OOPS.search(t[2])]
+    d["mistakes"] = {"count": len(oops), "asked_perfect": sum(bool(PERFECT.search(x)) for x in texts),
+                     "worst_month": C(t[0].strftime("%Y-%m") for t in oops).most_common(1)[0][0] if oops else None}
     d["personality"], d["personality_runner_up"] = personality(d)
     json.dump(d, open(args.out_stats, "w"), indent=1, default=str)
     # a sample for the agent to pick quotes from; stays on this machine
@@ -405,9 +415,12 @@ def collect(args):
     pick = rnd.sample(pool, min(120, len(pool)))
     spicy = [t for t in P if re.search(r"\b(why|wtf|seriously|damn|shit|fuck|lol|love|again|still)\b", t[2].lower())]
     pick += rnd.sample(spicy, min(40, len(spicy)))
+    line = lambda t: f"{t[0]:%Y-%m-%d %H:%M} [{t[1] or '-'}] {' '.join(t[2].split())[:240]}\n"
     with open(args.out_prompts, "w") as f:
-        for T, proj, txt, src in sorted(set(pick), key=lambda t: t[0]):
-            f.write(f"{T:%Y-%m-%d %H:%M} [{proj or '-'}] {' '.join(txt.split())[:240]}\n")
+        f.write("## Random sample\n")
+        f.writelines(line(t) for t in sorted(set(pick), key=lambda t: t[0]))
+        f.write("\n## When things went south (candidates for happy little accidents)\n")
+        f.writelines(line(t) for t in sorted(rnd.sample(oops, min(60, len(oops))), key=lambda t: t[0]))
     print(f"wrote {args.out_stats} and {args.out_prompts}: {d['prompts']} prompts, {d['range']['first']} to "
           f"{d['range']['last']}, sources {', '.join(d['sources'])}, personality {d['personality']}")
 

@@ -26,7 +26,8 @@ Everything runs on their machine. Do not upload their history anywhere.
      "typos": [{"typo": "somthing", "meant": "something", "note": "optional joke"}],
      "typos_note": "one line, e.g. you spelled 'something' three different ways",
      "awards": [{"award": "Most Polite Meltdown", "winner": "a quote or a number", "detail": "why they won"}],
-     "movie": {"title": "their year as a film title", "tagline": "a film-poster tagline"}
+     "movie": {"title": "their year as a film title", "tagline": "a film-poster tagline"},
+     "accidents": [{"text": "their prompt when you messed up", "ross": "Bob Ross-style caption", "note": "project, month"}]
    }
    - projects: merge worktrees and repos of the same product, use real product
      names, keep the counts. Max 5.
@@ -38,6 +39,11 @@ Everything runs on their machine. Do not upload their history anywhere.
      number: the angriest prompt that still said please, the bot that did one
      thing 7,000 times, the file edited 500 times, the "yes" spammer.
    - movie: a funny title and tagline for their year. Credits come from the stats.
+   - accidents: the 3 best times you got it wrong and they let you know ("no no
+     no", "you deleted the wrong cluster", "I said..."). Candidates are at the
+     end of wrapped-prompts.txt. Trim each to its funniest part, max ~160 chars.
+     "ross" is a calm, gentle Bob Ross line about it, e.g. "Let's put a happy
+     little cluster right here. Oh, wrong account. That's fine, it's your world."
    Funny beats flattering. Specific beats generic. Their own words are the best jokes.
    - Leave out any key you can't fill well. The page works without it.
 
