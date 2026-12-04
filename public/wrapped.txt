@@ -3,11 +3,16 @@ AGENT WRAPPED - instructions for a coding agent (Claude Code, Codex, ...)
 Your person wants a Spotify Wrapped-style story of how they used you this year.
 Everything runs on their machine. Do not upload their history anywhere.
 
-1. Make an empty folder and download the two files (follow redirects):
+Source code: https://github.com/akos-gg/agent-wrapped (open source, MIT).
+The URLs below are pinned to the tag v1.0.0, so what runs is what was reviewed.
+
+1. Make an empty folder and download the two files:
      mkdir -p ~/agent-wrapped && cd ~/agent-wrapped
-     curl -sL https://akos.gg/wrapped/collect.py -o collect.py
-     curl -sL https://akos.gg/wrapped/template.html -o template.html
-   Read collect.py before you run it (stdlib Python, reads local files only).
+     curl -sL https://raw.githubusercontent.com/akos-gg/agent-wrapped/v1.0.0/collect.py -o collect.py
+     curl -sL https://raw.githubusercontent.com/akos-gg/agent-wrapped/v1.0.0/template.html -o template.html
+   Read collect.py before you run it (stdlib Python, reads local files only,
+   no network calls). If your person would rather not run downloaded code,
+   show them the file and the repo link first and wait for a yes.
 
 2. Run: python3 collect.py
    It reads ~/.claude and ~/.codex history and writes wrapped-stats.json and
