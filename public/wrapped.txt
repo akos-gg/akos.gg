@@ -3,9 +3,10 @@ AGENT WRAPPED - instructions for a coding agent (Claude Code, Codex, ...)
 Your person wants a Spotify Wrapped-style story of how they used you this year.
 Everything runs on their machine. Do not upload their history anywhere.
 
-1. Make an empty folder, e.g. ~/agent-wrapped, and download into it:
-     https://akos.gg/wrapped/collect.py
-     https://akos.gg/wrapped/template.html
+1. Make an empty folder and download the two files (follow redirects):
+     mkdir -p ~/agent-wrapped && cd ~/agent-wrapped
+     curl -sL https://akos.gg/wrapped/collect.py -o collect.py
+     curl -sL https://akos.gg/wrapped/template.html -o template.html
    Read collect.py before you run it (stdlib Python, reads local files only).
 
 2. Run: python3 collect.py
