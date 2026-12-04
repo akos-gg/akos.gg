@@ -22,5 +22,8 @@
     "tailwindcss": "^4.3.5",
     "three": "^0.187.0",
     "three-stdlib": "^2.36.1"
+  },
+  "devDependencies": {
+    "wrangler": "4.171.0"
   }
 }
