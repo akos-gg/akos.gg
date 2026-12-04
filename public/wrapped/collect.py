@@ -12,7 +12,7 @@ Sources it understands:
   Codex CLI    ~/.codex/sessions/**/*.jsonl
   claude.ai    the conversations.json from Settings > Privacy > Export data (optional)
 """
-import argparse, collections, datetime as dt, glob, json, os, random, re, statistics, sys
+import argparse, collections, datetime as dt, difflib, glob, json, os, random, re, statistics, sys
 
 C = collections.Counter
 HOME = os.path.expanduser("~")
@@ -39,6 +39,28 @@ LANG = {".py": "Python", ".ts": "TypeScript", ".tsx": "TypeScript", ".js": "Java
 NOT_TYPED = re.compile(r"^(This session is being continued|Context handoff|\[Assistant quote\]|Claude is unauthenticated|"
                        r"T3 Code stopped watching|Delegated task|Overnight prep|Command id)|<system-reminder>")
 NOISE = re.compile(r"\[(Attached image|Pasted text|Image)[^\]]*\]|https?://\S+|(~|/)[\w./@-]*/[\w.@-]+|`[^`]*`")
+
+
+SWEARS = re.compile(r"\b(fuck\w*|shit\w*|damn\w*|wtf|crap|bullshit|ffs|bloody|bastard\w*|goddamn)\b", re.I)
+ANNOYED = re.compile(r"\b(again|still|wtf|seriously|not working|doesn'?t work|broken|failing|failed|why (is|does|did)|stop)\b|!{2,}", re.I)
+HAPPY = re.compile(r"\b(thanks|thank you|perfect|great|nice|awesome|love|amazing|works|beautiful|cool)\b", re.I)
+SHOUT = re.compile(r"\b[A-Z]{3,}\b(\s+\b[A-Z]{2,}\b){2,}")
+APPROVALS = {"yes", "y", "ok", "okay", "go", "continue", "proceed", "do it", "yes please", "sure", "yep", "yeah",
+             "go ahead", "lgtm", "ship it", "yes lets do it", "yes lets do it now", "alright", "done"}
+
+
+def typos(words):
+    """Rare words one keystroke away from a word the person types all the time."""
+    vocab = [w for w, c in words.items() if c >= 8 and len(w) >= 4]
+    out = []
+    for w, c in words.items():
+        if c > 2 or len(w) < 5 or w in STOP:
+            continue
+        m = difflib.get_close_matches(w, vocab, n=1, cutoff=0.86)
+        if not m or words[m[0]] < 15 * c or w.startswith(m[0]) or m[0].startswith(w) or w.endswith(m[0]):
+            continue  # real words like plurals and "theme"/"them" are not typos
+        out.append((words[m[0]], w, m[0], c))
+    return [{"typo": w, "meant": m, "count": c} for _, w, m, c in sorted(out, reverse=True)[:12]]
 
 
 def ts_parse(v):
@@ -363,6 +385,18 @@ def collect(args):
         "interrupts": S.interrupts,
         "repeats": [{"text": n, "count": c} for n, c in C(x.strip().lower() for x in texts if 2 < len(x) < 30).most_common(6) if c > 2],
     }
+    months = collections.OrderedDict()
+    for T, _, x, _ in P:
+        m = months.setdefault(T.strftime("%Y-%m"), {"month": T.strftime("%Y-%m"), "prompts": 0, "annoyed": 0, "happy": 0})
+        m["prompts"] += 1
+        m["annoyed"] += bool(ANNOYED.search(x) or SWEARS.search(x) or SHOUT.search(x))
+        m["happy"] += bool(HAPPY.search(x))
+    d["moods"] = [m for m in months.values() if m["prompts"] >= 10]
+    d["swears"] = sum(len(SWEARS.findall(x)) for x in texts)
+    d["shouts"] = sum(bool(SHOUT.search(x)) for x in texts)
+    d["exclaims"] = sum(x.count("!") for x in texts)
+    d["approvals"] = sum(x.strip().lower().rstrip(".!") in APPROVALS for x in texts)
+    d["typos"] = typos(words)
     d["personality"], d["personality_runner_up"] = personality(d)
     json.dump(d, open(args.out_stats, "w"), indent=1, default=str)
     # a sample for the agent to pick quotes from; stays on this machine

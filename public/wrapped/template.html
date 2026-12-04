@@ -140,6 +140,43 @@ body.listview{overflow:auto}
 .listview .slide{position:relative;opacity:1;visibility:visible;transform:none;min-height:100svh;transition:none}
 .listview .bars,.listview .hint{display:none}
 .listview .slot div{transition:none}
+
+/* mood */
+.cols.mood div{position:relative}
+.cols.mood b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font:600 .68rem var(--mono);white-space:nowrap;padding-bottom:4px}
+.jar .n{display:inline-block;transform-origin:50% 80%}
+.on .jar .n{animation:jingle .5s 1.6s 3}
+@keyframes jingle{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+
+/* typos */
+.typos{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.typos li{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;font-size:clamp(1.6rem,7vw,2.6rem);font-weight:800;letter-spacing:-.02em}
+.typos s{text-decoration:none;background:linear-gradient(var(--coral),var(--coral)) left 58%/0% 5px no-repeat;transition:background-size .45s}
+.on .typos s,.listview .typos s{background-size:100% 5px;transition-delay:calc(var(--i) * 140ms + 800ms)}
+.typos span{opacity:0;transform:translateX(-10px);transition:.4s}
+.on .typos span,.listview .typos span{opacity:.55;transform:none;transition-delay:calc(var(--i) * 140ms + 1200ms)}
+.typos small{flex-basis:100%;font:400 .8rem var(--mono);opacity:.8}
+
+/* awards */
+.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;perspective:900px}
+.award{display:grid;grid-template-columns:44px 1fr;gap:4px 14px;align-items:center;background:rgba(255,255,255,.55);border-radius:14px;padding:14px 16px;transform:rotateX(90deg);opacity:0}
+.on .award{animation:flipin .7s cubic-bezier(.2,1.4,.4,1) forwards;animation-delay:calc(var(--i) * 260ms + 300ms)}
+.listview .award{transform:none;opacity:1;animation:none}
+@keyframes flipin{to{transform:none;opacity:1}}
+.award svg{grid-row:span 3;width:44px;height:44px}
+.award .k{font:600 .68rem var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.award .w{font-size:1.2rem;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+.award .d{font:400 .8rem/1.4 var(--mono);opacity:.85}
+
+/* movie poster */
+.poster{position:relative;overflow:hidden;max-width:440px;width:100%;margin:0 auto;text-align:center;display:flex;flex-direction:column;gap:14px;padding:34px 22px 24px;border-radius:6px;border:2px solid rgba(255,255,255,.25);background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.65))}
+.poster::before{content:"";position:absolute;inset:-60%;background:conic-gradient(from 0deg,transparent 0 30deg,rgba(255,255,255,.22) 42deg,transparent 54deg,transparent 180deg,rgba(255,255,255,.16) 194deg,transparent 206deg);animation:spin 7s linear infinite}
+.poster>*{position:relative}
+.ptitle{font-size:clamp(2.3rem,10vw,3.8rem);font-weight:800;line-height:.9;letter-spacing:-.03em;text-transform:uppercase;text-wrap:balance}
+.ptag{font-size:1.05rem;font-style:italic;margin:0 auto}
+.credits{font:600 .6rem/1.7 var(--mono);letter-spacing:.12em;opacity:.8}
+.rating{display:inline-flex;gap:10px;align-items:center;margin:0 auto;border:1.5px solid currentColor;padding:6px 10px;font:400 .68rem var(--mono);text-align:left}
+.rating b{font-size:1.2rem;font-family:var(--display)}
 @media (max-width:480px){.card{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 </style>
@@ -238,6 +275,27 @@ S.push(() => ({pal:["#3a0f4f","#2b3bff","#ff8fd6"], ms:6500, html:`
   </div>
   <p class="r" style="--i:3">${fmt(D.dow[peakD])} prompts on ${DAYS[peakD]}s. ${D.weekend ? `And ${fmt(D.weekend)} on weekends, which we won't tell anyone about.` : "Zero on weekends. Healthy."}</p>`}));
 
+S.push(() => {
+  const M = D.moods || []; if (M.length < 2) return null;
+  const r = m => m.annoyed / m.prompts, mx = Math.max(...M.map(r));
+  const worst = M.reduce((a,b) => r(b) > r(a) ? b : a), calm = M.reduce((a,b) => r(b) < r(a) ? b : a);
+  const label = x => x < .06 ? "zen" : x < .1 ? "fine" : x < .15 ? "spicy" : "on fire";
+  const mon = m => new Date(m+"-15T12:00:00").toLocaleDateString("en-GB",{month:"short"});
+  return {pal:["#ff5a4e","#3a0f4f","#ffb347"], ms:9500, html:`
+  <div class="eyebrow r">Your mood, month by month</div>
+  <h2 class="r" style="--i:1">${mon(worst.month)} was <span class="hl">${label(r(worst))}</span>.</h2>
+  <div class="r" style="--i:2;padding-top:1.4em">
+    <div class="cols mood" style="grid-template-columns:repeat(${M.length},1fr);height:min(22vh,160px)">${M.map((m,i)=>`<div style="--i:${i*4};height:${Math.max(r(m)/mx*100,6)}%" class="${m===worst?"pk":""}"><b>${label(r(m))}</b></div>`).join("")}</div>
+    <div class="axis" style="grid-template-columns:repeat(${M.length},1fr)">${M.map(m=>`<span>${mon(m.month)}</span>`).join("")}</div>
+  </div>
+  <p class="r" style="--i:3">In ${mon(worst.month)}, ${Math.round(r(worst)*100)}% of your prompts had an "again", a "still", a "why is" or something stronger. ${mon(calm.month)} was your calmest month.</p>
+  <div class="tiles">
+    <div class="tile r jar" style="--i:4"><span class="n">€${fmt(D.swears)}</span><span class="l">in the swear jar${D.swears ? ", at €1 a word" : ". Suspiciously clean."}</span></div>
+    <div class="tile r" style="--i:5"><span class="n">${fmt(D.exclaims)}</span><span class="l">exclamation marks</span></div>
+    ${D.shouts ? `<div class="tile r" style="--i:6"><span class="n">${D.shouts}</span><span class="l">times you WROTE IN ALL CAPS</span></div>` : ""}
+  </div>`};
+});
+
 S.push(() => projects.length < 2 ? null : ({pal:["#3dffc0","#2b3bff","#eaff5a"], fg:"#0d0b1a", ms:7500, html:`
   <div class="eyebrow r">Your top projects</div>
   <h2 class="r" style="--i:1">On heavy rotation</h2>
@@ -269,6 +327,15 @@ S.push(() => {
     <p class="small r" style="--i:5">please × ${fmt(D.please)} · thanks × ${fmt(D.thanks)}${(D.slash||[])[0]?` · ${esc(D.slash[0].cmd)} × ${D.slash[0].count}`:""}</p>`};
 });
 
+S.push(() => {
+  const T = (X.typos && X.typos.length ? X.typos : D.typos || []).slice(0,5); if (T.length < 2) return null;
+  return {pal:["#eaff5a","#ff8fd6","#3dffc0"], fg:"#0d0b1a", ms:9000, html:`
+  <div class="eyebrow r">The typo hall of fame</div>
+  <h2 class="r" style="--i:1">Your agent knew what you meant.</h2>
+  <ul class="typos">${T.map((t,i)=>`<li class="r" style="--i:${i+2}"><s>${esc(t.typo)}</s><span>${esc(t.meant)}</span>${t.note?`<small>${esc(t.note)}</small>`:""}</li>`).join("")}</ul>
+  <p class="small r" style="--i:8">${esc(X.typos_note || "None of these slowed it down.")}</p>`};
+});
+
 S.push(() => !(D.commits || D.edits) ? null : ({pal:["#eaff5a","#ff5a4e","#ffb347"], fg:"#0d0b1a", ms:7500, html:`
   <div class="eyebrow r">What you actually shipped</div>
   <div class="tiles">
@@ -279,6 +346,35 @@ S.push(() => !(D.commits || D.edits) ? null : ({pal:["#eaff5a","#ff5a4e","#ffb34
   ${D.top_file?`<h2 class="r" style="--i:4">Most-edited file:<br><span style="font-family:var(--mono);font-size:.55em;letter-spacing:0">${esc(D.top_file.name)}</span></h2>
   <p class="r" style="--i:5">Touched ${fmt(D.top_file.count)} times. ${D.top_file.count>100?"At this point it's less of a file and more of a diary.":"A true favourite."}</p>`:""}
   ${(D.langs||[]).length?`<p class="small r" style="--i:6">${D.langs.map(l=>`${esc(l.name)} ${fmt(l.count)}`).join(" · ")}</p>`:""}`}));
+
+S.push(() => {
+  const truths = [`You sent ${fmt(D.prompts)} prompts`, `${DAYS[peakD]} was your busiest day of the week`,
+    D.please ? `You said "please" ${fmt(D.please)} times` : null, D.commits ? `Your agent made ${fmt(D.commits)} commits` : null,
+    `You typed "${D.signature.word}" ${fmt(D.signature.count)} times`].filter(Boolean);
+  const lies = [D.after_midnight ? "You never once prompted after midnight" : null,
+    D.thanks < D.please ? `You said "thanks" more often than "please"` : null,
+    projects.length > 2 ? `${projects[projects.length-1].name} was your top project` : null,
+    `Your peak hour was ${hour12((peakH + 9) % 24)}`, D.swears ? "You never swore at your agent" : null].filter(Boolean);
+  if (truths.length < 2) return null;
+  const pick = a => a.splice(Math.floor(Math.random() * a.length), 1)[0];
+  const lie = pick(lies), items = [pick(truths), pick(truths), lie].sort(() => Math.random() - .5);
+  return {pal:["#2b3bff","#ff8fd6","#3a0f4f"], ms:0, html:`
+  <div class="eyebrow r">Two truths and a lie</div>
+  <h2 class="r" style="--i:1">Which one did we make up?</h2>
+  <div class="opts r" style="--i:2">${items.map(t=>`<button class="opt" type="button" data-lie="${t===lie}">${esc(t)}</button>`).join("")}</div>
+  <p class="answer small" aria-live="polite"></p>`,
+  enter(el, api){
+    el.querySelectorAll(".opt").forEach(b => b.onclick = ev => {
+      ev.stopPropagation();
+      const ok = b.dataset.lie === "true";
+      el.querySelectorAll(".opt").forEach(x => { x.disabled = true; if (x.dataset.lie === "true") x.classList.add("right"); });
+      if (!ok) b.classList.add("wrong");
+      el.querySelector(".answer").textContent = ok ? "You know yourself. The other two are real." : "Nope, that one really happened. Busy year.";
+      if (ok) confetti(80);
+      api.resume(4200);
+    });
+  }};
+});
 
 S.push(() => ({pal:["#2b3bff","#3a0f4f","#3dffc0"], ms:(X.quotes||[]).length ? 11000 : 7000, html:`
   <div class="eyebrow r">Your biggest moments</div>
@@ -303,10 +399,39 @@ S.push(() => !(D.models||[]).length ? null : (() => {
     <p class="r" style="--i:6">That output is about ${fmt(Math.round(outTok*0.75/80000))} novels' worth of words. Most of them were shell commands.</p>`:""}`};
 })());
 
+S.push(() => {
+  const A = (X.awards && X.awards.length ? X.awards : [
+    D.approvals > 5 && {award:"Fastest Approver", winner:`${fmt(D.approvals)} one-word yeses`, detail:"Plans approved before they finished loading."},
+    D.longest_session_hours > 8 && {award:"Never Closes a Tab", winner:`A ${D.longest_session_hours}-hour session`, detail:"It's probably still open."},
+    D.interrupts > 5 && {award:"Hold My Coffee", winner:`${fmt(D.interrupts)} interruptions`, detail:"Times you stopped your agent mid-sentence."},
+    D.top_file && D.top_file.count > 20 && {award:"Favourite Child", winner:D.top_file.name, detail:`Edited ${fmt(D.top_file.count)} times.`},
+  ].filter(Boolean)).slice(0,4);
+  if (A.length < 2) return null;
+  return {pal:["#ffb347","#ff5a4e","#eaff5a"], fg:"#0d0b1a", ms:4000 + A.length * 2500, html:`
+  <div class="eyebrow r">The ${D.range.last.slice(0,4)} Agent Awards</div>
+  <h2 class="r" style="--i:1">And the winner is… you. Again.</h2>
+  <div class="awards">${A.map((a,i)=>`<div class="award" style="--i:${i+1}"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6h20v10a10 10 0 0 1-20 0z" fill="#0d0b1a"/><path d="M14 9H7v4a7 7 0 0 0 7 7M34 9h7v4a7 7 0 0 1-7 7" fill="none" stroke="#0d0b1a" stroke-width="3"/><rect x="21" y="25" width="6" height="9" fill="#0d0b1a"/><rect x="14" y="34" width="20" height="6" rx="2" fill="#0d0b1a"/></svg><div class="k">${esc(a.award)}</div><div class="w">${esc(a.winner)}</div><div class="d">${esc(a.detail||"")}</div></div>`).join("")}</div>`};
+});
+
 S.push(() => !X.roast ? null : ({pal:["#3dffc0","#ff8fd6","#eaff5a"], fg:"#0d0b1a", ms:10000, html:`
   <div class="eyebrow r">Your agent has a few words for you</div>
   <div class="bubble r" style="--i:1"><span class="dots"><span></span><span></span><span></span></span><span class="txt" hidden>${esc(X.roast)}</span></div>`,
   enter(el){ const d = el.querySelector(".dots"), t = el.querySelector(".txt"); d.hidden = false; t.hidden = true; clearTimeout(el._t); el._t = setTimeout(() => { d.hidden = true; t.hidden = false; }, 1700); }}));
+
+S.push(() => {
+  const M = X.movie; if (!M || !M.title) return null;
+  const rating = D.swears > 5 ? "R" : D.swears ? "PG-13" : "G";
+  const why = D.swears > 5 ? "strong language and Friday deploys" : D.swears ? "mild language and one risky deploy" : "wholesome prompting throughout";
+  const star = esc((X.name || "You").toUpperCase());
+  return {pal:["#0d0b1a","#ff5a4e","#3a0f4f"], ms:10000, html:`
+  <div class="poster r">
+    <div class="eyebrow">${esc(X.name || "You")} in</div>
+    <div class="ptitle">${esc(M.title)}</div>
+    ${M.tagline ? `<p class="ptag">${esc(M.tagline)}</p>` : ""}
+    <div class="credits">STARRING ${star} · ${esc(prettyModel((D.models[0]||{}).name || "your agent").toUpperCase())}${D.subagents ? ` · ${fmt(D.subagents)} SUBAGENTS AS THEMSELVES` : ""} · ${esc((D.projects_all||[]).length)} REPOS · BASED ON ${fmt(D.prompts)} TRUE PROMPTS</div>
+    <div class="rating"><b>${rating}</b><span>Rated ${rating} for ${why}</span></div>
+  </div>`};
+});
 
 S.push(() => {
   const names = Object.values(TYPES).map(t=>t.t).filter(t=>t!==P.t).sort(()=>Math.random()-.5).slice(0,7).concat([P.t]);
@@ -332,6 +457,8 @@ S.push(() => ({pal:P.c, ms:0, html:`
     <div><div class="k">Top project</div><div class="v">${esc(projects[0]?.name || "-")}</div></div>
     <div><div class="k">Top tool</div><div class="v">${esc(D.tools[0]?.name || "-")}</div></div>
     <div><div class="k">Peak</div><div class="v">${DAYS[peakD]}s, ${hour12(peakH)}</div></div>
+    <div><div class="k">Swear jar</div><div class="v">€${fmt(D.swears)}</div></div>
+    <div><div class="k">Typos forgiven</div><div class="v">${fmt((D.typos||[]).length)}${(D.typos||[]).length>=12?"+":""}</div></div>
     <div><div class="k">Shipped</div><div class="v">${fmt(D.commits)} commits · ${fmt(D.prs)} PRs</div></div>
   </div>
   <div class="btns r" style="--i:2">
