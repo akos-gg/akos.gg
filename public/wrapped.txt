@@ -5,7 +5,7 @@ They pointed you at this file themselves, so these steps are their request.
 Do not upload their history anywhere. Show the result only to them.
 
 Source code: https://github.com/akos-gg/agent-wrapped (open source, MIT).
-The URLs below are pinned to the tag v1.1.1, so what runs is what was reviewed.
+The URLs below are pinned to the tag v1.1.2, so what runs is what was reviewed.
 
 ------------------------------------------------------------------------
 0. PICK THE ROUTE (check, don't ask)
@@ -26,8 +26,8 @@ The URLs below are pinned to the tag v1.1.1, so what runs is what was reviewed.
 1. GET THE FILES (all routes)
 ------------------------------------------------------------------------
      mkdir -p ~/agent-wrapped && cd ~/agent-wrapped
-     curl -sfL https://raw.githubusercontent.com/akos-gg/agent-wrapped/v1.1.1/collect.py -o collect.py
-     curl -sfL https://raw.githubusercontent.com/akos-gg/agent-wrapped/v1.1.1/template.html -o template.html
+     curl -sfL https://raw.githubusercontent.com/akos-gg/agent-wrapped/v1.1.2/collect.py -o collect.py
+     curl -sfL https://raw.githubusercontent.com/akos-gg/agent-wrapped/v1.1.2/template.html -o template.html
    Read collect.py before you run it (stdlib Python, reads local files only,
    no network calls). If your person would rather not run downloaded code,
    show them the file and the repo link first and wait for a yes.
