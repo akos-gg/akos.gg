@@ -1,0 +1,37 @@
+AGENT WRAPPED - instructions for a coding agent (Claude Code, Codex, ...)
+
+Your person wants a Spotify Wrapped-style story of how they used you this year.
+Everything runs on their machine. Do not upload their history anywhere.
+
+1. Make an empty folder, e.g. ~/agent-wrapped, and download into it:
+     https://akos.gg/wrapped/collect.py
+     https://akos.gg/wrapped/template.html
+   Read collect.py before you run it (stdlib Python, reads local files only).
+
+2. Run: python3 collect.py
+   It reads ~/.claude and ~/.codex history and writes wrapped-stats.json and
+   wrapped-prompts.txt. If your person has a claude.ai data export, add
+   --claude-ai <path to export folder>. If nothing is found, say so and stop.
+
+3. Read both files, then write extras.json. This is the fun part, so be creative:
+   {
+     "name": "first name, ask if you don't know it",
+     "theme": "one line on what their year was about",
+     "projects": [{"name": "...", "note": "3-6 words on what it was", "count": 123}],
+     "quotes": [{"text": "a real prompt of theirs, verbatim", "note": "project, month"}],
+     "busiest_day_note": "what happened that day, from busiest_day.topics",
+     "roast": "2-3 warm, specific, funny sentences from you to them, from the data",
+     "personality": {"title": "optional override", "blurb": "optional override"}
+   }
+   - projects: merge worktrees and repos of the same product, use real product
+     names, keep the counts. Max 5.
+   - quotes: 3 that are funny, very them, or a turning point. Never quote
+     secrets, tokens, customer data or anything about other people they'd mind.
+   - roast: tease, don't insult. Use numbers from the stats.
+   - Leave out any key you can't fill well. The page works without it.
+
+4. Run: python3 collect.py --render template.html --extras extras.json --out wrapped.html
+   Open wrapped.html in their browser. Tap or use the arrow keys to move between slides.
+
+5. In chat, tell them their personality and word of the year, and that they
+   can share the summary on the last slide.
