@@ -48,46 +48,11 @@ button:focus-visible{outline:3px solid var(--lemon);outline-offset:2px}
     <div class="small">Open source: github.com/akos-gg/agent-wrapped. Your history stays on your machine.</div>
   </div>
 </main>
-<script>
-/* The card data lives in the URL fragment, which browsers never send to the server.
-   Anyone can craft a link, so every field is checked and rendered as text only.
-   TYPES, cardTitle and cardRows mirror template.html in akos-gg/agent-wrapped. */
-const TYPES = {
-  conductor:["The Conductor","You don't write code anymore. You run an orchestra of agents.",["#2b3bff","#ff8fd6","#eaff5a"]],
-  shipper:["The Shipper","Talk is cheap. You merged.",["#ff5a4e","#eaff5a","#3dffc0"]],
-  detective:["The Detective","\"It works\" was never enough. You needed to know why.",["#3a0f4f","#3dffc0","#ff8fd6"]],
-  night_owl:["The Night Owl","Your best ideas show up after everyone else logs off.",["#120a3a","#2b3bff","#ff8fd6"]],
-  early_bird:["The Early Bird","Coffee, prompt, ship. All before standup.",["#ffb347","#ff5a4e","#eaff5a"]],
-  novelist:["The Novelist","Your prompts have chapters.",["#3a0f4f","#ff5a4e","#ffd6a5"]],
-  speedrunner:["The Speedrunner","\"yes\". \"go\". \"ship it\".",["#00c2ff","#3dffc0","#eaff5a"]],
-  diplomat:["The Diplomat","Please and thank you, every time.",["#ff8fd6","#ffd6a5","#3dffc0"]],
-  explorer:["The Explorer","Always somewhere new. Your agent has seen things.",["#0f7b6c","#3dffc0","#eaff5a"]],
-  weekend_warrior:["The Weekend Warrior","Saturdays are for side projects.",["#ff5a4e","#2b3bff","#eaff5a"]],
-};
-const int = (n, max) => Number.isInteger(n) && n >= 0 && n <= max ? n : 0;
-const txt = (s, max) => String(s ?? "").replace(/[^\p{L}\p{N} .,'’&+#-]/gu, "").slice(0, max);
-function parse(){
-  try {
-    const b = atob(location.hash.slice(1).replace(/-/g, "+").replace(/_/g, "/"));
-    const c = JSON.parse(new TextDecoder().decode(Uint8Array.from(b, ch => ch.charCodeAt(0))));
-    return {n:txt(c.n, 20), p:TYPES[c.p] ? c.p : "explorer", u:c.u === "c" ? "c" : "p", y:int(c.y, 2100) || new Date().getFullYear(),
-      c:int(c.c, 1e7), s:c.s ? 1 : 0, w:txt(c.w, 24), d:int(c.d, 366), h:int(c.h, 23), wd:int(c.wd, 6), t:txt(c.t, 24),
-      m:int(c.m, 1e6), l:(Array.isArray(c.l) ? c.l : []).slice(0, 3).map(x => txt(x, 16)).filter(Boolean),
-      j:int(c.j, 1e6), k:int(c.k, 1e7), r:int(c.r, 1e6), ty:int(c.ty, 1e4)};
-  } catch { return null; }
-}
-function cardTitle(c){ return `${c.n ? c.n + "'s" : "My"} ${c.u === "c" ? "Claude" : "agent"} wrapped ${c.y}`; }
-function cardRows(c){
-  const f = n => Number(n).toLocaleString("en-US"), h12 = h => (h%12||12)+(h<12?" a.m.":" p.m."), DY = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
-  const r = [[c.u === "c" ? "Chats" : "Prompts", f(c.c) + (c.s ? "+" : "")], [c.u === "c" ? "Topic of the year" : "Word of the year", `"${c.w}"`],
-    ["Peak", `${DY[c.wd]}s, ${h12(c.h)}`], ["Days active", f(c.d)]];
-  if (c.t) r.push(["Top tool", c.t]);
-  if (c.u === "c") { r.push(["Caught Claude out", f(c.m) + " times"]); if ((c.l||[]).length) r.push(["Languages", c.l.join(", ")]); }
-  else { r.push(["Swear jar", "€" + f(c.j)], ["Typos forgiven", f(c.ty) + (c.ty >= 12 ? "+" : "")], ["Shipped", `${f(c.k)} commits · ${f(c.r)} PRs`]); }
-  return r;
-}
+<script type="module">
+/* Card data comes from the link: /w/<data> (current) or /w#<data> (v1.1.0 links). See /card.js. */
+import { TYPES, decode, cardTitle, cardRows } from "/card.js";
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; };
-const c = location.hash.length > 1 && parse();
+const c = decode(location.pathname.split("/")[2] || location.hash.slice(1));
 if (c) {
   const [title, blurb, pal] = TYPES[c.p], root = document.documentElement.style;
   ["--a", "--b", "--c"].forEach((v, i) => root.setProperty(v, pal[i]));
