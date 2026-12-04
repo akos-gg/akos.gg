@@ -22,13 +22,23 @@ Everything runs on their machine. Do not upload their history anywhere.
      "quotes": [{"text": "a real prompt of theirs, verbatim", "note": "project, month"}],
      "busiest_day_note": "what happened that day, from busiest_day.topics",
      "roast": "2-3 warm, specific, funny sentences from you to them, from the data",
-     "personality": {"title": "optional override", "blurb": "optional override"}
+     "personality": {"title": "optional override", "blurb": "optional override"},
+     "typos": [{"typo": "somthing", "meant": "something", "note": "optional joke"}],
+     "typos_note": "one line, e.g. you spelled 'something' three different ways",
+     "awards": [{"award": "Most Polite Meltdown", "winner": "a quote or a number", "detail": "why they won"}],
+     "movie": {"title": "their year as a film title", "tagline": "a film-poster tagline"}
    }
    - projects: merge worktrees and repos of the same product, use real product
      names, keep the counts. Max 5.
    - quotes: 3 that are funny, very them, or a turning point. Never quote
      secrets, tokens, customer data or anything about other people they'd mind.
    - roast: tease, don't insult. Use numbers from the stats.
+   - typos: start from "typos" in the stats, keep the funniest real ones (max 5).
+   - awards: 3-4 mock awards with comedy names, each backed by a real quote or
+     number: the angriest prompt that still said please, the bot that did one
+     thing 7,000 times, the file edited 500 times, the "yes" spammer.
+   - movie: a funny title and tagline for their year. Credits come from the stats.
+   Funny beats flattering. Specific beats generic. Their own words are the best jokes.
    - Leave out any key you can't fill well. The page works without it.
 
 4. Run: python3 collect.py --render template.html --extras extras.json --out wrapped.html
