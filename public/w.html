@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent Wrapped</title>
+<meta name="description" content="A year with an AI agent, Spotify Wrapped style. Get yours: point your agent at akos.gg/wrapped.txt">
+<meta property="og:title" content="Agent Wrapped">
+<meta property="og:description" content="A year with an AI agent, Spotify Wrapped style. Get yours at akos.gg/wrapped.txt">
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root{--ink:#0d0b1a;--paper:#fbf8ff;--lemon:#eaff5a;--a:#2b3bff;--b:#ff5a4e;--c:#3dffc0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;margin:0}
+body{min-height:100dvh;background:linear-gradient(135deg,var(--a),var(--b));color:var(--paper);font-family:var(--display);
+  display:grid;place-items:center;padding:32px 16px;overflow-x:hidden}
+body::before{content:"";position:fixed;width:70vmax;height:70vmax;border-radius:50%;background:var(--c);opacity:.5;filter:blur(60px);top:-30vmax;right:-25vmax;animation:drift 12s ease-in-out infinite alternate;z-index:-1}
+@keyframes drift{to{transform:translate(-10vmax,15vmax)}}
+main{width:min(560px,100%);display:grid;gap:22px}
+.eyebrow{font:600 .8rem var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.card{background:var(--ink);border-radius:22px;padding:26px;display:grid;grid-template-columns:1fr 1fr;gap:18px 22px;box-shadow:0 30px 80px rgba(0,0,0,.45);animation:rise .7s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes rise{from{opacity:0;transform:translateY(30px) scale(.96)}}
+.full{grid-column:1/-1}
+.k{font:600 .68rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--lemon)}
+.v{font-size:1.3rem;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.title{font-size:clamp(2rem,9vw,2.8rem);letter-spacing:-.03em;color:var(--c)}
+.blurb{font-size:1.05rem;opacity:.9}
+.cta{background:rgba(13,11,26,.35);border-radius:18px;padding:20px;display:grid;gap:12px}
+code{font:400 .9rem var(--mono);background:rgba(0,0,0,.35);padding:12px 14px;border-radius:10px;display:block;overflow-wrap:anywhere}
+button{font:800 1rem var(--display);border:0;border-radius:99px;padding:12px 20px;cursor:pointer;background:var(--paper);color:var(--ink);justify-self:start}
+button:focus-visible{outline:3px solid var(--lemon);outline-offset:2px}
+.small{font:400 .75rem var(--mono);opacity:.8}
+@media (max-width:420px){.card{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow" id="eyebrow">Agent Wrapped</div>
+  <div class="card" id="card" hidden></div>
+  <div class="cta">
+    <div class="v">Get your own wrapped</div>
+    <div>Paste this into Claude Code, Codex or the Claude app:</div>
+    <code id="ask">Read https://akos.gg/wrapped.txt and make my wrapped</code>
+    <button type="button" id="copy">Copy</button>
+    <div class="small">Open source: github.com/akos-gg/agent-wrapped. Your history stays on your machine.</div>
+  </div>
+</main>
+<script>
+/* The card data lives in the URL fragment, which browsers never send to the server.
+   Anyone can craft a link, so every field is checked and rendered as text only.
+   TYPES, cardTitle and cardRows mirror template.html in akos-gg/agent-wrapped. */
+const TYPES = {
+  conductor:["The Conductor","You don't write code anymore. You run an orchestra of agents.",["#2b3bff","#ff8fd6","#eaff5a"]],
+  shipper:["The Shipper","Talk is cheap. You merged.",["#ff5a4e","#eaff5a","#3dffc0"]],
+  detective:["The Detective","\"It works\" was never enough. You needed to know why.",["#3a0f4f","#3dffc0","#ff8fd6"]],
+  night_owl:["The Night Owl","Your best ideas show up after everyone else logs off.",["#120a3a","#2b3bff","#ff8fd6"]],
+  early_bird:["The Early Bird","Coffee, prompt, ship. All before standup.",["#ffb347","#ff5a4e","#eaff5a"]],
+  novelist:["The Novelist","Your prompts have chapters.",["#3a0f4f","#ff5a4e","#ffd6a5"]],
+  speedrunner:["The Speedrunner","\"yes\". \"go\". \"ship it\".",["#00c2ff","#3dffc0","#eaff5a"]],
+  diplomat:["The Diplomat","Please and thank you, every time.",["#ff8fd6","#ffd6a5","#3dffc0"]],
+  explorer:["The Explorer","Always somewhere new. Your agent has seen things.",["#0f7b6c","#3dffc0","#eaff5a"]],
+  weekend_warrior:["The Weekend Warrior","Saturdays are for side projects.",["#ff5a4e","#2b3bff","#eaff5a"]],
+};
+const int = (n, max) => Number.isInteger(n) && n >= 0 && n <= max ? n : 0;
+const txt = (s, max) => String(s ?? "").replace(/[^\p{L}\p{N} .,'’&+#-]/gu, "").slice(0, max);
+function parse(){
+  try {
+    const b = atob(location.hash.slice(1).replace(/-/g, "+").replace(/_/g, "/"));
+    const c = JSON.parse(new TextDecoder().decode(Uint8Array.from(b, ch => ch.charCodeAt(0))));
+    return {n:txt(c.n, 20), p:TYPES[c.p] ? c.p : "explorer", u:c.u === "c" ? "c" : "p", y:int(c.y, 2100) || new Date().getFullYear(),
+      c:int(c.c, 1e7), s:c.s ? 1 : 0, w:txt(c.w, 24), d:int(c.d, 366), h:int(c.h, 23), wd:int(c.wd, 6), t:txt(c.t, 24),
+      m:int(c.m, 1e6), l:(Array.isArray(c.l) ? c.l : []).slice(0, 3).map(x => txt(x, 16)).filter(Boolean),
+      j:int(c.j, 1e6), k:int(c.k, 1e7), r:int(c.r, 1e6), ty:int(c.ty, 1e4)};
+  } catch { return null; }
+}
+function cardTitle(c){ return `${c.n ? c.n + "'s" : "My"} ${c.u === "c" ? "Claude" : "agent"} wrapped ${c.y}`; }
+function cardRows(c){
+  const f = n => Number(n).toLocaleString("en-US"), h12 = h => (h%12||12)+(h<12?" a.m.":" p.m."), DY = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+  const r = [[c.u === "c" ? "Chats" : "Prompts", f(c.c) + (c.s ? "+" : "")], [c.u === "c" ? "Topic of the year" : "Word of the year", `"${c.w}"`],
+    ["Peak", `${DY[c.wd]}s, ${h12(c.h)}`], ["Days active", f(c.d)]];
+  if (c.t) r.push(["Top tool", c.t]);
+  if (c.u === "c") { r.push(["Caught Claude out", f(c.m) + " times"]); if ((c.l||[]).length) r.push(["Languages", c.l.join(", ")]); }
+  else { r.push(["Swear jar", "€" + f(c.j)], ["Typos forgiven", f(c.ty) + (c.ty >= 12 ? "+" : "")], ["Shipped", `${f(c.k)} commits · ${f(c.r)} PRs`]); }
+  return r;
+}
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; };
+const c = location.hash.length > 1 && parse();
+if (c) {
+  const [title, blurb, pal] = TYPES[c.p], root = document.documentElement.style;
+  ["--a", "--b", "--c"].forEach((v, i) => root.setProperty(v, pal[i]));
+  document.title = cardTitle(c);
+  document.getElementById("eyebrow").textContent = cardTitle(c);
+  const card = document.getElementById("card"), head = el("div", "full");
+  head.append(el("div", "k", "Personality"), el("div", "v title", title), el("div", "blurb", blurb));
+  card.append(head);
+  cardRows(c).forEach(([k, v]) => { const d = el("div"); d.append(el("div", "k", k), el("div", "v", v)); card.append(d); });
+  card.hidden = false;
+}
+document.getElementById("copy").onclick = async e => {
+  try { await navigator.clipboard.writeText(document.getElementById("ask").textContent); e.target.textContent = "Copied"; }
+  catch { getSelection().selectAllChildren(document.getElementById("ask")); e.target.textContent = "Selected, press copy"; }
+};
+</script>
+</body>
+</html>
